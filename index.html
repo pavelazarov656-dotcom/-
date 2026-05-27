@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Я тебя люблю 💙 | Лендинг с QR-кодом</title>
+    <!-- Подключаем библиотеку QRCode.js -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0b2b5e, #0a1a3a);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 1.5rem;
+            gap: 2rem;
+        }
+
+        /* Карточка с надписью */
+        .hero {
+            text-align: center;
+            max-width: 90vw;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+            border-radius: 3rem;
+            padding: 2rem 1.5rem;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-message {
+            font-size: clamp(2.2rem, 10vw, 5.5rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            line-height: 1.3;
+        }
+
+        /* Пульсирующее сердечко */
+        .blue-heart {
+            display: inline-block;
+            animation: pulse 1.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 5px #3b82f6);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        /* Блок QR-кода */
+        .qr-section {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .qr-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #0b2b5e;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #qrcode img {
+            width: 180px;
+            height: 180px;
+            border-radius: 1rem;
+        }
+
+        /* Кнопка скачивания */
+        .download-btn {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            border: none;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.7rem 1.8rem;
+            border-radius: 3rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .download-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Подсказка для сканирования */
+        .scan-hint {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        .credit {
+            position: fixed;
+            bottom: 12px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8aaccf;
+            background: rgba(10, 30, 60, 0.6);
+            width: fit-content;
+            margin: 0 auto;
+            padding: 4px 14px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            pointer-events: none;
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                padding: 1.5rem 1rem;
+            }
+            .qr-section {
+                padding: 1rem;
+            }
+            #qrcode img {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ГЛАВНАЯ НАДПИСЬ -->
+    <div class="hero">
+        <div class="main-message">
+            Я тебя люблю 
+            <span class="blue-heart">💙</span>
+        </div>
+    </div>
+
+    <!-- QR-КОД + КНОПКА СКАЧАТЬ -->
+    <div class="qr-section">
+        <div class="qr-title">📱 ОТСКАНИРУЙТЕ QR-КОД</div>
+        <div id="qrcode"></div>
+        <button class="download-btn" id="downloadQRBtn">
+            ⬇️ Скачать QR-код (PNG)
+        </button>
+        <div class="scan-hint">
+            * QR-код ведёт на ЭТУ страницу. Можно менять ссылку в коде.
+        </div>
+    </div>
+
+    <div class="credit">
+        ⋅ с любовью и синим сердцем ⋅
+    </div>
+
+    <script>
+        // 1. ГЕНЕРИРУЕМ QR-КОД
+        // Ссылка, на которую будет вести QR-код (сейчас — текущий адрес страницы)
+        // Если хотите другую ссылку — замените строку ниже, например:
+        // const qrLink = "https://example.com/your-link";
+        const qrLink = window.location.href;
+
+        // Создаём QR-код
+        const qrContainer = document.getElementById("qrcode");
+        new QRCode(qrContainer, {
+            text: qrLink,
+            width: 200,
+            height: 200,
+            colorDark: "#0b2b5e",    // синий цвет точек (в тон странице)
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H  // высокая надёжность
+        });
+
+        // 2. ФУНКЦИЯ СКАЧИВАНИЯ QR-КОДА КАК ИЗОБРАЖЕНИЕ
+        document.getElementById("downloadQRBtn").addEventListener("click", function() {
+            // Находим canvas или img внутри сгенерированного QR-кода
+            const qrElement = document.querySelector("#qrcode img");
+            
+            if (qrElement) {
+                // Создаём временное полотно (canvas) чтобы сохранить изображение
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+                canvas.width = qrElement.width;
+                canvas.height = qrElement.height;
+                
+                // Рисуем QR-код на canvas
+                ctx.drawImage(qrElement, 0, 0, canvas.width, canvas.height);
+                
+                // Добавляем небольшую белую рамку (как у блока)
+                const finalCanvas = document.createElement("canvas");
+                const padding = 20;
+                finalCanvas.width = canvas.width + padding * 2;
+                finalCanvas.height = canvas.height + padding * 2;
+                const finalCtx = finalCanvas.getContext("2d");
+                
+                // Белый фон рамки
+                finalCtx.fillStyle = "#ffffff";
+                finalCtx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+                
+                // Рисуем QR-код по центру
+                finalCtx.drawImage(canvas, padding, padding);
+                
+                // Скачиваем
+                const link = document.createElement("a");
+                link.download = "qrcode_love.png";
+                link.href = finalCanvas.toDataURL("image/png");
+                link.click();
+            } else {
+                alert("Не удалось найти QR-код для скачивания. Попробуйте обновить страницу.");
+            }
+        });
+    </script>
+</body>
+</html>
